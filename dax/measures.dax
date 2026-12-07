@@ -1,0 +1,341 @@
+// ============================================================
+// measures.dax — all measures used in the report
+// Home table: _Measures (empty table created with Enter Data; no relationships)
+// Conventions: "%" in the name for ratios, "(pp)" for percentage points.
+// ============================================================
+
+
+// ------------------------------------------------------------
+// 1. CORE
+// ------------------------------------------------------------
+Total Registrations = COUNTROWS ( FactRegistrations )
+
+BEV Registrations =
+CALCULATE ( [Total Registrations], DimVehicle[Type] = "BEV" )
+
+PHEV Registrations =
+CALCULATE ( [Total Registrations], DimVehicle[Type] = "PHEV" )
+
+BEV Share % = DIVIDE ( [BEV Registrations], [Total Registrations] )
+
+PHEV Share % = DIVIDE ( [PHEV Registrations], [Total Registrations] )
+
+Powertrain Share % =
+DIVIDE (
+    [Total Registrations],
+    CALCULATE ( [Total Registrations], REMOVEFILTERS ( DimVehicle[Type] ) )
+)
+
+Active Makes =
+COUNTROWS ( FILTER ( VALUES ( DimVehicle[Vehicle Make] ), [Total Registrations] > 0 ) )
+
+Snapshot Date = DATE ( 2026, 6, 30 )
+
+Data As Of Label = "Active registrations as of " & FORMAT ( [Snapshot Date], "d mmm yyyy" )
+
+
+// ------------------------------------------------------------
+// 2. SHARES THAT SURVIVE A TOP N VISUAL FILTER
+// REMOVEFILTERS on the visual's own column (not ALLSELECTED), so the
+// denominator is not limited to the Top N rows.
+// ------------------------------------------------------------
+% of Total =   // use only in visuals WITHOUT a Top N filter
+DIVIDE ( [Total Registrations], CALCULATE ( [Total Registrations], ALLSELECTED () ) )
+
+Make Share % =
+DIVIDE (
+    [Total Registrations],
+    CALCULATE ( [Total Registrations], REMOVEFILTERS ( DimVehicle[Vehicle Make] ) )
+)
+
+Model Share % =
+DIVIDE (
+    [Total Registrations],
+    CALCULATE ( [Total Registrations], REMOVEFILTERS ( DimVehicle[Model Family] ) )
+)
+
+City Share % =
+DIVIDE (
+    [Total Registrations],
+    CALCULATE ( [Total Registrations], REMOVEFILTERS ( DimGeography[Primary Customer City] ) )
+)
+
+Share within City % =
+DIVIDE (
+    [Total Registrations],
+    CALCULATE ( [Total Registrations], REMOVEFILTERS ( DimVehicle[Make Group] ) )
+)
+
+Share of Powertrain % =   // share of each powertrain's registrations by model year
+DIVIDE (
+    [Total Registrations],
+    CALCULATE ( [Total Registrations], REMOVEFILTERS ( FactRegistrations[Vehicle Year] ) )
+)
+
+Color Share % =
+DIVIDE (
+    [Total Registrations],
+    CALCULATE ( [Total Registrations], REMOVEFILTERS ( DimColor ) )
+)
+
+
+// ------------------------------------------------------------
+// 3. "TOP ITEM" MEASURES (react to any slicer selection)
+// ------------------------------------------------------------
+Top Make =
+VAR _Top = TOPN ( 1, VALUES ( DimVehicle[Vehicle Make] ), [Total Registrations], DESC )
+RETURN CONCATENATEX ( _Top, DimVehicle[Vehicle Make], ", " )
+
+Top Make Share % =
+VAR _Top = TOPN ( 1, VALUES ( DimVehicle[Vehicle Make] ), [Total Registrations], DESC )
+RETURN DIVIDE ( MAXX ( _Top, [Total Registrations] ), [Total Registrations] )
+
+Top 5 Makes Share % =
+VAR _Top5 = TOPN ( 5, VALUES ( DimVehicle[Vehicle Make] ), [Total Registrations], DESC )
+RETURN DIVIDE ( SUMX ( _Top5, [Total Registrations] ), [Total Registrations] )
+
+Top Model =
+VAR _Top =
+    TOPN (
+        1,
+        FILTER ( VALUES ( DimVehicle[Model Family] ),
+                 NOT CONTAINSSTRING ( DimVehicle[Model Family], "(other)" ) ),
+        [Total Registrations], DESC )
+RETURN CONCATENATEX ( _Top, DimVehicle[Model Family], ", " )
+
+Top Model Share % =
+VAR _Top =
+    TOPN (
+        1,
+        FILTER ( VALUES ( DimVehicle[Model Family] ),
+                 NOT CONTAINSSTRING ( DimVehicle[Model Family], "(other)" ) ),
+        [Total Registrations], DESC )
+RETURN DIVIDE ( MAXX ( _Top, [Total Registrations] ), [Total Registrations] )
+
+Top 10 Models Share % =
+VAR _Top10 =
+    TOPN (
+        10,
+        FILTER ( VALUES ( DimVehicle[Model Family] ),
+                 NOT CONTAINSSTRING ( DimVehicle[Model Family], "(other)" ) ),
+        [Total Registrations], DESC )
+RETURN DIVIDE ( SUMX ( _Top10, [Total Registrations] ), [Total Registrations] )
+
+Top City =
+VAR _Top = TOPN ( 1, VALUES ( DimGeography[Primary Customer City] ), [Total Registrations], DESC )
+RETURN CONCATENATEX ( _Top, DimGeography[Primary Customer City], ", " )
+
+Top City Share % =
+VAR _Top = TOPN ( 1, VALUES ( DimGeography[Primary Customer City] ), [Total Registrations], DESC )
+RETURN DIVIDE ( MAXX ( _Top, [Total Registrations] ), [Total Registrations] )
+
+Top Powertrain =
+VAR _t = TOPN ( 1, VALUES ( DimVehicle[Type] ), [Total Registrations], DESC )
+RETURN CONCATENATEX ( _t, DimVehicle[Type], ", " )
+
+Top Powertrain Share % =
+VAR _t = TOPN ( 1, VALUES ( DimVehicle[Type] ), [Total Registrations], DESC )
+RETURN DIVIDE ( MAXX ( _t, [Total Registrations] ), [Total Registrations] )
+
+Top Model Year =
+VAR _t = TOPN ( 1, VALUES ( FactRegistrations[Vehicle Year] ), [Total Registrations], DESC )
+RETURN CONCATENATEX ( _t, FactRegistrations[Vehicle Year], ", " )
+
+Top Model Year Share % =
+VAR _t = TOPN ( 1, VALUES ( FactRegistrations[Vehicle Year] ), [Total Registrations], DESC )
+RETURN DIVIDE ( MAXX ( _t, [Total Registrations] ), [Total Registrations] )
+
+Top Color =
+VAR _t = TOPN ( 1, VALUES ( DimColor[Primary Color] ), [Total Registrations], DESC )
+RETURN CONCATENATEX ( _t, DimColor[Primary Color], ", " )
+
+Top Color Share % =
+VAR _t = TOPN ( 1, VALUES ( DimColor[Primary Color] ), [Total Registrations], DESC )
+RETURN DIVIDE ( MAXX ( _t, [Total Registrations] ), [Total Registrations] )
+
+Top Origin =
+VAR _t = TOPN ( 1, VALUES ( DimVehicle[Brand Origin] ), [Total Registrations], DESC )
+RETURN CONCATENATEX ( _t, DimVehicle[Brand Origin], ", " )
+
+Top Origin Share % =
+VAR _t = TOPN ( 1, VALUES ( DimVehicle[Brand Origin] ), [Total Registrations], DESC )
+RETURN DIVIDE ( MAXX ( _t, [Total Registrations] ), [Total Registrations] )
+
+Make Rank =
+RANKX ( ALLSELECTED ( DimVehicle[Vehicle Make] ), [Total Registrations], , DESC, DENSE )
+
+
+// ------------------------------------------------------------
+// 4. MODEL YEAR AND FLEET AGE
+// ------------------------------------------------------------
+Avg Model Year = AVERAGE ( FactRegistrations[Vehicle Year] )
+
+Average Vehicle Age = YEAR ( [Snapshot Date] ) - AVERAGE ( FactRegistrations[Vehicle Year] )
+
+Avg Model Year – BEV = CALCULATE ( [Avg Model Year], DimVehicle[Type] = "BEV" )
+
+Avg Model Year – PHEV = CALCULATE ( [Avg Model Year], DimVehicle[Type] = "PHEV" )
+
+Avg Model Year (All EVs) = CALCULATE ( [Avg Model Year], REMOVEFILTERS ( DimVehicle ) )
+
+Newest Model Year = MAX ( FactRegistrations[Vehicle Year] )
+
+Oldest Model Year = MIN ( FactRegistrations[Vehicle Year] )
+
+// KEEPFILTERS keeps the model-year slicer in force while adding the condition
+Recent Model Share % =
+DIVIDE (
+    CALCULATE ( [Total Registrations], KEEPFILTERS ( FactRegistrations[Vehicle Year] >= 2022 ) ),
+    [Total Registrations]
+)
+
+Share Model Year 2024+ % =
+DIVIDE (
+    CALCULATE ( [Total Registrations], KEEPFILTERS ( FactRegistrations[Vehicle Year] >= 2024 ) ),
+    [Total Registrations]
+)
+
+EV Veterans (MY <= 2015) =
+CALCULATE ( [Total Registrations], KEEPFILTERS ( FactRegistrations[Vehicle Year] <= 2015 ) )
+
+Model Year Range =
+MIN ( FactRegistrations[Vehicle Year] ) & "–" & MAX ( FactRegistrations[Vehicle Year] )
+
+
+// ------------------------------------------------------------
+// 5. GEOGRAPHY
+// ------------------------------------------------------------
+Active CT Cities =
+CALCULATE (
+    COUNTROWS ( FILTER ( VALUES ( DimGeography[Primary Customer City] ), [Total Registrations] > 0 ) ),
+    DimGeography[Primary Customer State] = "CT"
+)
+
+Cities with 1,000+ Registrations =
+CALCULATE (
+    COUNTROWS ( FILTER ( VALUES ( DimGeography[Primary Customer City] ), [Total Registrations] >= 1000 ) ),
+    DimGeography[Primary Customer State] = "CT"
+)
+
+Top 10 Cities Share % =
+VAR _Top10 = TOPN ( 10, VALUES ( DimGeography[Primary Customer City] ), [Total Registrations], DESC )
+RETURN DIVIDE ( SUMX ( _Top10, [Total Registrations] ), [Total Registrations] )
+
+BEV Share % (All Registrations) =
+CALCULATE ( [BEV Share %], REMOVEFILTERS ( DimGeography ) )
+
+Out-of-State Share % =
+DIVIDE (
+    CALCULATE (
+        [Total Registrations],
+        DimGeography[Primary Customer State] <> "CT",
+        DimGeography[Primary Customer State] <> "Unknown"
+    ),
+    [Total Registrations]
+)
+
+// Over/under-index of a brand group in a town versus the overall mix (percentage points)
+Brand Share Gap (pp) =
+VAR _CityShare =
+    DIVIDE (
+        [Total Registrations],
+        CALCULATE ( [Total Registrations], REMOVEFILTERS ( DimVehicle[Make Group] ) )
+    )
+VAR _AllShare =
+    DIVIDE (
+        CALCULATE ( [Total Registrations], REMOVEFILTERS ( DimGeography ) ),
+        CALCULATE ( [Total Registrations], REMOVEFILTERS ( DimGeography ), REMOVEFILTERS ( DimVehicle[Make Group] ) )
+    )
+RETURN ( _CityShare - _AllShare ) * 100
+
+
+// ------------------------------------------------------------
+// 6. FLEET PROFILE, BUSINESS PLATES, COLORS
+// ------------------------------------------------------------
+Truck & Van Registrations =
+CALCULATE ( [Total Registrations], DimVehicleType[Vehicle Group] IN { "Truck", "Van" } )
+
+Truck & Van Share % = DIVIDE ( [Truck & Van Registrations], [Total Registrations] )
+
+BEV Share – Trucks & Vans =
+CALCULATE ( [BEV Share %], DimVehicleType[Vehicle Group] IN { "Truck", "Van" } )
+
+Truck & Van Share of Model Year % =
+DIVIDE (
+    [Truck & Van Registrations],
+    CALCULATE ( [Total Registrations], REMOVEFILTERS ( DimVehicleType ) )
+)
+
+Non-Regular Registrations =
+CALCULATE ( [Total Registrations], DimRegistration[Registration Usage] <> "Regular" )
+
+Non-Regular Usage Share % =
+DIVIDE (
+    CALCULATE ( [Total Registrations], DimRegistration[Registration Usage] <> "Regular" ),
+    [Total Registrations]
+)
+
+Share of Business Plates % =
+DIVIDE (
+    [Non-Regular Registrations],
+    CALCULATE ( [Non-Regular Registrations], REMOVEFILTERS ( DimVehicle[Vehicle Make] ) )
+)
+
+Neutral Color Share % =
+DIVIDE (
+    CALCULATE ( [Total Registrations], DimColor[Primary Color] IN { "Gray", "White", "Black", "Silver" } ),
+    [Total Registrations]
+)
+
+// Slice colors for the colors donut (Format → Colors → fx → Field value)
+Color Hex =
+SWITCH (
+    SELECTEDVALUE ( DimColor[Primary Color] ),
+    "Gray", "#6B7280",
+    "White", "#F1F5F9",
+    "Black", "#0B1020",
+    "Blue", "#3B82F6",
+    "Silver", "#CBD5E1",
+    "Red", "#EF4444",
+    "Green", "#22C55E",
+    "Gold", "#EAB308",
+    "Tan", "#D2B48C",
+    "Orange", "#FB923C",
+    "Teal", "#14B8A6",
+    "Brown", "#92400E",
+    "#94A3B8"
+)
+
+
+// ------------------------------------------------------------
+// 7. LIFECYCLE (uses the inactive relationship on the expiration date)
+// ------------------------------------------------------------
+Expiring Registrations =
+CALCULATE (
+    [Total Registrations],
+    USERELATIONSHIP ( FactRegistrations[Registration Expiration Date], DimDate[Date] )
+)
+
+Expiring Next 90 Days =
+VAR _Snap = [Snapshot Date]
+RETURN
+    CALCULATE (
+        [Total Registrations],
+        FactRegistrations[Registration Expiration Date] > _Snap,
+        FactRegistrations[Registration Expiration Date] <= _Snap + 90
+    )
+
+
+// ------------------------------------------------------------
+// 8. DYNAMIC TITLES AND LABELS
+// ------------------------------------------------------------
+Headline – Makes =
+[Top Make] & " leads with " & FORMAT ( [Top Make Share %], "0.0%" ) & " of active EV registrations"
+
+Class Leaders Title =
+"Who leads: " & SELECTEDVALUE ( DimVehicleType[Vehicle Group], "all classes" )
+
+Start Window Label =
+FORMAT ( MIN ( FactRegistrations[Registration Start Date] ), "d mmm yyyy" )
+    & " – " &
+FORMAT ( MAX ( FactRegistrations[Registration Start Date] ), "d mmm yyyy" )

@@ -1,0 +1,55 @@
+// ============================================================
+// Calculated columns used in the report
+// (Table view → New column; each block says which table it belongs to)
+// ============================================================
+
+// ---- Table: DimVehicle ----
+Make Group =
+IF (
+    DimVehicle[Vehicle Make] IN { "Tesla", "Toyota", "Jeep", "Chevrolet", "BMW" },
+    DimVehicle[Vehicle Make],
+    "Other"
+)
+
+Brand Origin =
+VAR _m = DimVehicle[Vehicle Make]
+RETURN
+    SWITCH (
+        TRUE (),
+        _m IN { "Tesla", "Jeep", "Chevrolet", "Ford", "Rivian", "GMC", "Cadillac", "Chrysler", "Dodge",
+                "Lucid Motors", "Lincoln", "Fisker Inc.", "Brightdrop", "Harley-Davidson",
+                "Zero Motorcycles Inc", "Ram" }, "USA",
+        _m IN { "Toyota", "Honda", "Nissan", "Subaru", "Lexus", "Mazda", "Mitsubishi", "Acura", "Infiniti" }, "Japan",
+        _m IN { "BMW", "Mercedes-Benz", "Volkswagen", "Audi", "Porsche" }, "Germany",
+        _m IN { "Hyundai", "Kia", "Genesis" }, "South Korea",
+        _m IN { "Volvo", "Polestar" }, "Sweden",
+        _m IN { "Land Rover", "Jaguar", "Mini", "Rolls-Royce", "Bentley", "Lotus" }, "UK",
+        "Other"
+    )
+
+// ---- Table: DimVehicleType ----
+// Passenger and SUV are merged: the same model is registered as both.
+Vehicle Group =
+VAR _t = DimVehicleType[Vehicle Type]
+RETURN
+    SWITCH (
+        TRUE (),
+        _t IN { "Passenger", "Passenger Car", "SUV" }, "Car & SUV",
+        _t = "Truck", "Truck",
+        _t = "Van", "Van",
+        _t = "Motorcycle", "Motorcycle",
+        "Bus & Other"
+    )
+
+// ---- Table: DimColor ----
+Color Display =
+IF (
+    DimColor[Primary Color] IN { "Gray", "White", "Black", "Blue", "Silver", "Red", "Green" },
+    DimColor[Primary Color],
+    "Other"
+)
+
+// ---- Table: DimGeography ----
+// Data category: Place (for the bubble map)
+Map Location =
+DimGeography[Primary Customer City] & ", " & DimGeography[Primary Customer State]

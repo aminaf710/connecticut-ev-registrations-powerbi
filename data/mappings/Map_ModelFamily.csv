@@ -1,0 +1,85 @@
+Priority,Make,Pattern,Model Family
+1,Tesla,Model Y,Tesla Model Y
+2,Tesla,Model 3,Tesla Model 3
+3,Tesla,Model S,Tesla Model S
+4,Tesla,Model X,Tesla Model X
+5,Tesla,Cybertruck,Tesla Cybertruck
+6,Jeep,Grand Cherokee,Jeep Grand Cherokee 4xe
+7,Jeep,Wrangler,Jeep Wrangler 4xe
+8,Toyota,RAV4 Prime,Toyota RAV4 Prime
+9,Toyota,Prius,Toyota Prius Prime
+10,Toyota,bZ,Toyota bZ4X
+11,Subaru,Solterra,Subaru Solterra
+12,Ford,Mach-E,Ford Mustang Mach-E
+13,Ford,F-150,Ford F-150 Lightning
+14,Ford,Escape,Ford Escape Plug-in
+15,Ford,Fusion,Ford Fusion Energi
+16,Ford,C-Max,Ford C-Max Energi
+17,Chevrolet,Bolt,Chevrolet Bolt
+18,Chevrolet,Volt,Chevrolet Volt
+19,Chevrolet,Equinox,Chevrolet Equinox EV
+20,Chevrolet,Blazer,Chevrolet Blazer EV
+21,Chevrolet,Silverado,Chevrolet Silverado EV
+22,Hyundai,Ioniq 5,Hyundai Ioniq 5
+23,Hyundai,Ioniq 6,Hyundai Ioniq 6
+24,Hyundai,Ioniq,Hyundai Ioniq
+25,Hyundai,Kona,Hyundai Kona Electric
+26,Hyundai,Tucson,Hyundai Tucson Plug-in
+27,Hyundai,Santa Fe,Hyundai Santa Fe Plug-in
+28,Kia,Sportage,Kia Sportage Plug-in
+29,Kia,Niro,Kia Niro
+30,Kia,EV6,Kia EV6
+31,Kia,EV9,Kia EV9
+32,Kia,Soul,Kia Soul EV
+33,Kia,Sorento,Kia Sorento Plug-in
+34,BMW,X5,BMW X5 Plug-in
+35,BMW,iX,BMW iX
+36,BMW,i4,BMW i4
+37,BMW,i3,BMW i3
+38,BMW,i5,BMW i5
+39,BMW,i7,BMW i7
+40,BMW,330e,BMW 3-Series Plug-in
+41,BMW,530e,BMW 5-Series Plug-in
+42,BMW,550e,BMW 5-Series Plug-in
+43,BMW,X3,BMW X3 Plug-in
+44,Audi,Q5,Audi Q5 Plug-in
+45,Audi,e-tron,Audi e-tron
+46,Audi,A3,Audi A3 Plug-in
+47,Volvo,XC60,Volvo XC60 Recharge
+48,Volvo,XC90,Volvo XC90 Recharge
+49,Volvo,EX30,Volvo EX30
+50,Volvo,EC40,Volvo C40/EC40
+51,Volvo,C40,Volvo C40/EC40
+52,Volvo,EX90,Volvo EX90
+53,Volvo,S60,Volvo S60 Recharge
+54,Volvo,V60,Volvo V60 Recharge
+55,Volvo,S90,Volvo S90 Recharge
+56,Rivian,R1S,Rivian R1S
+57,Rivian,R1T,Rivian R1T
+58,Rivian,EDV,Rivian Delivery Van
+59,Honda,Prologue,Honda Prologue
+60,Honda,Clarity,Honda Clarity
+61,Volkswagen,ID.4,VW ID.4
+62,Nissan,Leaf,Nissan Leaf
+63,Nissan,Ariya,Nissan Ariya
+64,Porsche,Taycan,Porsche Taycan
+65,Porsche,Cayenne,Porsche Cayenne Plug-in
+66,Porsche,Macan,Porsche Macan Electric
+67,Lucid Motors,Air,Lucid Air
+68,Mini,Cooper,Mini Cooper SE
+69,Mercedes-Benz,EQB,Mercedes EQB
+70,Mercedes-Benz,EQE,Mercedes EQE
+71,Mercedes-Benz,EQS,Mercedes EQS
+72,Mercedes-Benz,GLC,Mercedes GLC Plug-in
+73,Mercedes-Benz,GLE,Mercedes GLE Plug-in
+74,Lexus,NX,Lexus NX Plug-in
+75,Lexus,RX,Lexus RX Plug-in
+76,Lexus,RZ,Lexus RZ
+77,Chrysler,Pacifica,Chrysler Pacifica Plug-in
+78,Mazda,CX-90,Mazda CX-90 Plug-in
+79,Cadillac,Lyriq,Cadillac Lyriq
+80,Cadillac,Escalade,Cadillac Escalade IQ
+81,Mitsubishi,Outlander,Mitsubishi Outlander Plug-in
+82,Acura,ZDX,Acura ZDX
+83,Land Rover,Range Rover,Land Rover Range Rover Plug-in
+84,Dodge,Hornet,Dodge Hornet Plug-in

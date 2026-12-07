@@ -1,0 +1,17 @@
+# Raw data (download it from data.gov; see data/README.md)
+data/raw/
+*.xlsx
+*.xls
+
+# Power BI temp / cache files
+*.pbix.tmp
+*.pbi.tmp
+.pbi/
+~$*
+*.bak
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
